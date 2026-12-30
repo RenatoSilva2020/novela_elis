@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CineStream - Player do Servidor</title>
+  <title>Quem Ama Cuida - Player do Servidor</title>
   <meta name="description" content="Assista aos capítulos transmitidos com o player do servidor dedicado.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -330,7 +330,7 @@
 
   <header>
     <a href="#" class="brand">
-      <span>CineStream</span>
+      <span>Quem Ama Cuida</span>
     </a>
     <div class="header-links">
       <a href="#player-section">Player</a>
@@ -382,7 +382,7 @@
         </div>
 
         <div class="player-bottombar">
-          <span id="playerStatusBadge" style="color: #cbd5e1;">● Transmissão oficial do servidor nflixpainel</span>
+          <span id="playerStatusBadge" style="color: #cbd5e1;">Transmissão via servidor NovelasCDN</span>
           <div style="display: flex; gap: 0.5rem;">
             <button class="icon-btn" onclick="copyCurrentLink()">Copiar Link do Stream</button>
           </div>
@@ -397,15 +397,29 @@
         <button id="nextBtn" class="icon-btn primary" onclick="goToNext()">Próximo Capítulo →</button>
       </div>
       <div style="font-size: 0.8125rem; color: var(--text-muted);" id="currentEpisodeCounter">
-        Capítulo 1 de 3
+        Capítulo 1 de 191
       </div>
     </section>
 
     <!-- Catalog Section -->
     <section id="catalog-section">
-      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
-        <h2 style="font-size: 1.125rem; font-weight: 700;">Lista de Capítulos</h2>
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+        <div>
+          <h2 style="font-size: 1.125rem; font-weight: 700;">Lista de Capítulos</h2>
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.125rem;">Ordem por data: mais antigo para mais recente</p>
+        </div>
         <span style="font-size: 0.75rem; color: var(--text-muted);" id="catalogCounter">Total de episódios</span>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; align-items: center;">
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Buscar por número, data (ex: 2026-10-27) ou código..."
+          style="flex: 1; min-width: 220px; background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.5rem 0.75rem; border-radius: 0.5rem; font-size: 0.8125rem; font-family: inherit;"
+          oninput="handleSearch(this.value)"
+        />
+        <div id="rangeTabs" style="display: flex; flex-wrap: wrap; gap: 0.35rem;"></div>
       </div>
 
       <div id="episodesContainer" class="episodes-grid"></div>
@@ -413,102 +427,2345 @@
   </main>
 
   <footer>
-    <p>CineStream · Arquivo único HTML auto-contido</p>
+    <p>Quem Ama Cuida · Arquivo único HTML auto-contido</p>
     <p style="margin-top: 0.25rem; opacity: 0.6;">Executável localmente sem dependências ou servidor Node.js.</p>
   </footer>
 
   <script>
-// LISTA DE EPISÓDIOS E LINKS
     const EPISODES = [
+  {
+    "id": "qac-1",
+    "chapterNumber": 1,
+    "title": "Capítulo 1",
+    "airDate": "18 de Maio de 2026",
+    "rawDate": "2026-05-18",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/1",
+    "slug": "QAC-001",
+    "contentId": "35480",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 1. Exibição de 18 de Maio de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-2",
+    "chapterNumber": 2,
+    "title": "Capítulo 2",
+    "airDate": "19 de Maio de 2026",
+    "rawDate": "2026-05-19",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/2",
+    "slug": "QAC-002",
+    "contentId": "35481",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 2. Exibição de 19 de Maio de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-3",
+    "chapterNumber": 3,
+    "title": "Capítulo 3",
+    "airDate": "20 de Maio de 2026",
+    "rawDate": "2026-05-20",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/3",
+    "slug": "QAC-003",
+    "contentId": "35482",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 3. Exibição de 20 de Maio de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-4",
+    "chapterNumber": 4,
+    "title": "Capítulo 4",
+    "airDate": "21 de Maio de 2026",
+    "rawDate": "2026-05-21",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/4",
+    "slug": "QAC-004",
+    "contentId": "35483",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 4. Exibição de 21 de Maio de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-5",
+    "chapterNumber": 5,
+    "title": "Capítulo 5",
+    "airDate": "22 de Maio de 2026",
+    "rawDate": "2026-05-22",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/5",
+    "slug": "QAC-005",
+    "contentId": "35484",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 5. Exibição de 22 de Maio de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-6",
+    "chapterNumber": 6,
+    "title": "Capítulo 6",
+    "airDate": "23 de Maio de 2026",
+    "rawDate": "2026-05-23",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/6",
+    "slug": "QAC-006",
+    "contentId": "35485",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 6. Exibição de 23 de Maio de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-7",
+    "chapterNumber": 7,
+    "title": "Capítulo 7",
+    "airDate": "25 de Maio de 2026",
+    "rawDate": "2026-05-25",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/7",
+    "slug": "QAC-007",
+    "contentId": "35486",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 7. Exibição de 25 de Maio de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-8",
+    "chapterNumber": 8,
+    "title": "Capítulo 8",
+    "airDate": "26 de Maio de 2026",
+    "rawDate": "2026-05-26",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/8",
+    "slug": "QAC-008",
+    "contentId": "35487",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 8. Exibição de 26 de Maio de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-9",
+    "chapterNumber": 9,
+    "title": "Capítulo 9",
+    "airDate": "27 de Maio de 2026",
+    "rawDate": "2026-05-27",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/9",
+    "slug": "QAC-009",
+    "contentId": "35488",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 9. Exibição de 27 de Maio de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-10",
+    "chapterNumber": 10,
+    "title": "Capítulo 10",
+    "airDate": "28 de Maio de 2026",
+    "rawDate": "2026-05-28",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/10",
+    "slug": "QAC-010",
+    "contentId": "35489",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 10. Exibição de 28 de Maio de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-11",
+    "chapterNumber": 11,
+    "title": "Capítulo 11",
+    "airDate": "29 de Maio de 2026",
+    "rawDate": "2026-05-29",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/11",
+    "slug": "QAC-011",
+    "contentId": "35490",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 11. Exibição de 29 de Maio de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-12",
+    "chapterNumber": 12,
+    "title": "Capítulo 12",
+    "airDate": "30 de Maio de 2026",
+    "rawDate": "2026-05-30",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/12",
+    "slug": "QAC-012",
+    "contentId": "35491",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 12. Exibição de 30 de Maio de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-13",
+    "chapterNumber": 13,
+    "title": "Capítulo 13",
+    "airDate": "01 de Junho de 2026",
+    "rawDate": "2026-06-01",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/13",
+    "slug": "QAC-013",
+    "contentId": "35492",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 13. Exibição de 01 de Junho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-14",
+    "chapterNumber": 14,
+    "title": "Capítulo 14",
+    "airDate": "02 de Junho de 2026",
+    "rawDate": "2026-06-02",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/14",
+    "slug": "QAC-014",
+    "contentId": "35493",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 14. Exibição de 02 de Junho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-15",
+    "chapterNumber": 15,
+    "title": "Capítulo 15",
+    "airDate": "03 de Junho de 2026",
+    "rawDate": "2026-06-03",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/15",
+    "slug": "QAC-015",
+    "contentId": "35494",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 15. Exibição de 03 de Junho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-16",
+    "chapterNumber": 16,
+    "title": "Capítulo 16",
+    "airDate": "04 de Junho de 2026",
+    "rawDate": "2026-06-04",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/16",
+    "slug": "QAC-016",
+    "contentId": "35495",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 16. Exibição de 04 de Junho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-17",
+    "chapterNumber": 17,
+    "title": "Capítulo 17",
+    "airDate": "05 de Junho de 2026",
+    "rawDate": "2026-06-05",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/17",
+    "slug": "QAC-017",
+    "contentId": "35496",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 17. Exibição de 05 de Junho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-18",
+    "chapterNumber": 18,
+    "title": "Capítulo 18",
+    "airDate": "06 de Junho de 2026",
+    "rawDate": "2026-06-06",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/18",
+    "slug": "QAC-018",
+    "contentId": "35497",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 18. Exibição de 06 de Junho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-19",
+    "chapterNumber": 19,
+    "title": "Capítulo 19",
+    "airDate": "08 de Junho de 2026",
+    "rawDate": "2026-06-08",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/19",
+    "slug": "QAC-019",
+    "contentId": "35498",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 19. Exibição de 08 de Junho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-20",
+    "chapterNumber": 20,
+    "title": "Capítulo 20",
+    "airDate": "09 de Junho de 2026",
+    "rawDate": "2026-06-09",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/20",
+    "slug": "QAC-020",
+    "contentId": "35499",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 20. Exibição de 09 de Junho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-21",
+    "chapterNumber": 21,
+    "title": "Capítulo 21",
+    "airDate": "10 de Junho de 2026",
+    "rawDate": "2026-06-10",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/21",
+    "slug": "QAC-021",
+    "contentId": "35500",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 21. Exibição de 10 de Junho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-22",
+    "chapterNumber": 22,
+    "title": "Capítulo 22",
+    "airDate": "11 de Junho de 2026",
+    "rawDate": "2026-06-11",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/22",
+    "slug": "QAC-022",
+    "contentId": "35501",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 22. Exibição de 11 de Junho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-23",
+    "chapterNumber": 23,
+    "title": "Capítulo 23",
+    "airDate": "12 de Junho de 2026",
+    "rawDate": "2026-06-12",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/23",
+    "slug": "QAC-023",
+    "contentId": "35502",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 23. Exibição de 12 de Junho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-24",
+    "chapterNumber": 24,
+    "title": "Capítulo 24",
+    "airDate": "13 de Junho de 2026",
+    "rawDate": "2026-06-13",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/24",
+    "slug": "QAC-024",
+    "contentId": "35503",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 24. Exibição de 13 de Junho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-25",
+    "chapterNumber": 25,
+    "title": "Capítulo 25",
+    "airDate": "15 de Junho de 2026",
+    "rawDate": "2026-06-15",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/25",
+    "slug": "QAC-025",
+    "contentId": "35504",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 25. Exibição de 15 de Junho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-26",
+    "chapterNumber": 26,
+    "title": "Capítulo 26",
+    "airDate": "16 de Junho de 2026",
+    "rawDate": "2026-06-16",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/26",
+    "slug": "QAC-026",
+    "contentId": "35505",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 26. Exibição de 16 de Junho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-27",
+    "chapterNumber": 27,
+    "title": "Capítulo 27",
+    "airDate": "17 de Junho de 2026",
+    "rawDate": "2026-06-17",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/27",
+    "slug": "QAC-027",
+    "contentId": "35506",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 27. Exibição de 17 de Junho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-28",
+    "chapterNumber": 28,
+    "title": "Capítulo 28",
+    "airDate": "18 de Junho de 2026",
+    "rawDate": "2026-06-18",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/28",
+    "slug": "QAC-028",
+    "contentId": "35507",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 28. Exibição de 18 de Junho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-29",
+    "chapterNumber": 29,
+    "title": "Capítulo 29",
+    "airDate": "19 de Junho de 2026",
+    "rawDate": "2026-06-19",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/29",
+    "slug": "QAC-029",
+    "contentId": "35508",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 29. Exibição de 19 de Junho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-30",
+    "chapterNumber": 30,
+    "title": "Capítulo 30",
+    "airDate": "20 de Junho de 2026",
+    "rawDate": "2026-06-20",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/30",
+    "slug": "QAC-030",
+    "contentId": "35509",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 30. Exibição de 20 de Junho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-31",
+    "chapterNumber": 31,
+    "title": "Capítulo 31",
+    "airDate": "22 de Junho de 2026",
+    "rawDate": "2026-06-22",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/31",
+    "slug": "QAC-031",
+    "contentId": "35510",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 31. Exibição de 22 de Junho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-32",
+    "chapterNumber": 32,
+    "title": "Capítulo 32",
+    "airDate": "23 de Junho de 2026",
+    "rawDate": "2026-06-23",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/32",
+    "slug": "QAC-032",
+    "contentId": "35511",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 32. Exibição de 23 de Junho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-33",
+    "chapterNumber": 33,
+    "title": "Capítulo 33",
+    "airDate": "25 de Junho de 2026",
+    "rawDate": "2026-06-25",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/33",
+    "slug": "QAC-033",
+    "contentId": "35512",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 33. Exibição de 25 de Junho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-34",
+    "chapterNumber": 34,
+    "title": "Capítulo 34",
+    "airDate": "26 de Junho de 2026",
+    "rawDate": "2026-06-26",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/34",
+    "slug": "QAC-034",
+    "contentId": "35513",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 34. Exibição de 26 de Junho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-35",
+    "chapterNumber": 35,
+    "title": "Capítulo 35",
+    "airDate": "27 de Junho de 2026",
+    "rawDate": "2026-06-27",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/35",
+    "slug": "QAC-035",
+    "contentId": "35514",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 35. Exibição de 27 de Junho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-36",
+    "chapterNumber": 36,
+    "title": "Capítulo 36",
+    "airDate": "29 de Junho de 2026",
+    "rawDate": "2026-06-29",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/36",
+    "slug": "QAC-036",
+    "contentId": "35515",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 36. Exibição de 29 de Junho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-37",
+    "chapterNumber": 37,
+    "title": "Capítulo 37",
+    "airDate": "30 de Junho de 2026",
+    "rawDate": "2026-06-30",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/37",
+    "slug": "QAC-037",
+    "contentId": "35516",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 37. Exibição de 30 de Junho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-38",
+    "chapterNumber": 38,
+    "title": "Capítulo 38",
+    "airDate": "01 de Julho de 2026",
+    "rawDate": "2026-07-01",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/38",
+    "slug": "QAC-038",
+    "contentId": "35517",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 38. Exibição de 01 de Julho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-39",
+    "chapterNumber": 39,
+    "title": "Capítulo 39",
+    "airDate": "02 de Julho de 2026",
+    "rawDate": "2026-07-02",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/39",
+    "slug": "QAC-039",
+    "contentId": "35518",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 39. Exibição de 02 de Julho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-40",
+    "chapterNumber": 40,
+    "title": "Capítulo 40",
+    "airDate": "03 de Julho de 2026",
+    "rawDate": "2026-07-03",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/40",
+    "slug": "QAC-040",
+    "contentId": "35519",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 40. Exibição de 03 de Julho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-41",
+    "chapterNumber": 41,
+    "title": "Capítulo 41",
+    "airDate": "04 de Julho de 2026",
+    "rawDate": "2026-07-04",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/41",
+    "slug": "QAC-041",
+    "contentId": "35520",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 41. Exibição de 04 de Julho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-42",
+    "chapterNumber": 42,
+    "title": "Capítulo 42",
+    "airDate": "06 de Julho de 2026",
+    "rawDate": "2026-07-06",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/42",
+    "slug": "QAC-042",
+    "contentId": "35521",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 42. Exibição de 06 de Julho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-43",
+    "chapterNumber": 43,
+    "title": "Capítulo 43",
+    "airDate": "07 de Julho de 2026",
+    "rawDate": "2026-07-07",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/43",
+    "slug": "QAC-043",
+    "contentId": "35522",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 43. Exibição de 07 de Julho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-44",
+    "chapterNumber": 44,
+    "title": "Capítulo 44",
+    "airDate": "08 de Julho de 2026",
+    "rawDate": "2026-07-08",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/44",
+    "slug": "QAC-044",
+    "contentId": "35523",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 44. Exibição de 08 de Julho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-45",
+    "chapterNumber": 45,
+    "title": "Capítulo 45",
+    "airDate": "09 de Julho de 2026",
+    "rawDate": "2026-07-09",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/45",
+    "slug": "QAC-045",
+    "contentId": "35524",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 45. Exibição de 09 de Julho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-46",
+    "chapterNumber": 46,
+    "title": "Capítulo 46",
+    "airDate": "10 de Julho de 2026",
+    "rawDate": "2026-07-10",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/46",
+    "slug": "QAC-046",
+    "contentId": "35525",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 46. Exibição de 10 de Julho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-47",
+    "chapterNumber": 47,
+    "title": "Capítulo 47",
+    "airDate": "11 de Julho de 2026",
+    "rawDate": "2026-07-11",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/47",
+    "slug": "QAC-047",
+    "contentId": "35526",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 47. Exibição de 11 de Julho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-48",
+    "chapterNumber": 48,
+    "title": "Capítulo 48",
+    "airDate": "13 de Julho de 2026",
+    "rawDate": "2026-07-13",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/48",
+    "slug": "QAC-048",
+    "contentId": "35527",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 48. Exibição de 13 de Julho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-49",
+    "chapterNumber": 49,
+    "title": "Capítulo 49",
+    "airDate": "14 de Julho de 2026",
+    "rawDate": "2026-07-14",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/49",
+    "slug": "QAC-049",
+    "contentId": "35528",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 49. Exibição de 14 de Julho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-50",
+    "chapterNumber": 50,
+    "title": "Capítulo 50",
+    "airDate": "15 de Julho de 2026",
+    "rawDate": "2026-07-15",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/50",
+    "slug": "QAC-050",
+    "contentId": "35529",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 50. Exibição de 15 de Julho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-51",
+    "chapterNumber": 51,
+    "title": "Capítulo 51",
+    "airDate": "16 de Julho de 2026",
+    "rawDate": "2026-07-16",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/51",
+    "slug": "QAC-051",
+    "contentId": "35530",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 51. Exibição de 16 de Julho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-52",
+    "chapterNumber": 52,
+    "title": "Capítulo 52",
+    "airDate": "17 de Julho de 2026",
+    "rawDate": "2026-07-17",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/52",
+    "slug": "QAC-052",
+    "contentId": "35531",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 52. Exibição de 17 de Julho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-53",
+    "chapterNumber": 53,
+    "title": "Capítulo 53",
+    "airDate": "18 de Julho de 2026",
+    "rawDate": "2026-07-18",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/53",
+    "slug": "QAC-053",
+    "contentId": "35532",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 53. Exibição de 18 de Julho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-54",
+    "chapterNumber": 54,
+    "title": "Capítulo 54",
+    "airDate": "20 de Julho de 2026",
+    "rawDate": "2026-07-20",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/54",
+    "slug": "QAC-054",
+    "contentId": "35533",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 54. Exibição de 20 de Julho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-55",
+    "chapterNumber": 55,
+    "title": "Capítulo 55",
+    "airDate": "21 de Julho de 2026",
+    "rawDate": "2026-07-21",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/55",
+    "slug": "QAC-055",
+    "contentId": "35534",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 55. Exibição de 21 de Julho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-56",
+    "chapterNumber": 56,
+    "title": "Capítulo 56",
+    "airDate": "22 de Julho de 2026",
+    "rawDate": "2026-07-22",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/56",
+    "slug": "QAC-056",
+    "contentId": "35535",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 56. Exibição de 22 de Julho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-57",
+    "chapterNumber": 57,
+    "title": "Capítulo 57",
+    "airDate": "23 de Julho de 2026",
+    "rawDate": "2026-07-23",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/57",
+    "slug": "QAC-057",
+    "contentId": "35536",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 57. Exibição de 23 de Julho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-58",
+    "chapterNumber": 58,
+    "title": "Capítulo 58",
+    "airDate": "24 de Julho de 2026",
+    "rawDate": "2026-07-24",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/58",
+    "slug": "QAC-058",
+    "contentId": "35537",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 58. Exibição de 24 de Julho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-59",
+    "chapterNumber": 59,
+    "title": "Capítulo 59",
+    "airDate": "25 de Julho de 2026",
+    "rawDate": "2026-07-25",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/59",
+    "slug": "QAC-059",
+    "contentId": "35538",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 59. Exibição de 25 de Julho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-60",
+    "chapterNumber": 60,
+    "title": "Capítulo 60",
+    "airDate": "27 de Julho de 2026",
+    "rawDate": "2026-07-27",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/60",
+    "slug": "QAC-060",
+    "contentId": "35539",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 60. Exibição de 27 de Julho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-61",
+    "chapterNumber": 61,
+    "title": "Capítulo 61",
+    "airDate": "28 de Julho de 2026",
+    "rawDate": "2026-07-28",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/61",
+    "slug": "QAC-061",
+    "contentId": "35540",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 61. Exibição de 28 de Julho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-62",
+    "chapterNumber": 62,
+    "title": "Capítulo 62",
+    "airDate": "29 de Julho de 2026",
+    "rawDate": "2026-07-29",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/62",
+    "slug": "QAC-062",
+    "contentId": "35541",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 62. Exibição de 29 de Julho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-63",
+    "chapterNumber": 63,
+    "title": "Capítulo 63",
+    "airDate": "30 de Julho de 2026",
+    "rawDate": "2026-07-30",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/63",
+    "slug": "QAC-063",
+    "contentId": "35542",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 63. Exibição de 30 de Julho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-64",
+    "chapterNumber": 64,
+    "title": "Capítulo 64",
+    "airDate": "31 de Julho de 2026",
+    "rawDate": "2026-07-31",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/64",
+    "slug": "QAC-064",
+    "contentId": "35543",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 64. Exibição de 31 de Julho de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-65",
+    "chapterNumber": 65,
+    "title": "Capítulo 65",
+    "airDate": "01 de Agosto de 2026",
+    "rawDate": "2026-08-01",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/65",
+    "slug": "QAC-065",
+    "contentId": "35544",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 65. Exibição de 01 de Agosto de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-66",
+    "chapterNumber": 66,
+    "title": "Capítulo 66",
+    "airDate": "03 de Agosto de 2026",
+    "rawDate": "2026-08-03",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/66",
+    "slug": "QAC-066",
+    "contentId": "35545",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 66. Exibição de 03 de Agosto de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-67",
+    "chapterNumber": 67,
+    "title": "Capítulo 67",
+    "airDate": "04 de Agosto de 2026",
+    "rawDate": "2026-08-04",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/67",
+    "slug": "QAC-067",
+    "contentId": "35546",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 67. Exibição de 04 de Agosto de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-68",
+    "chapterNumber": 68,
+    "title": "Capítulo 68",
+    "airDate": "05 de Agosto de 2026",
+    "rawDate": "2026-08-05",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/68",
+    "slug": "QAC-068",
+    "contentId": "35547",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 68. Exibição de 05 de Agosto de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-69",
+    "chapterNumber": 69,
+    "title": "Capítulo 69",
+    "airDate": "06 de Agosto de 2026",
+    "rawDate": "2026-08-06",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/69",
+    "slug": "QAC-069",
+    "contentId": "35548",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 69. Exibição de 06 de Agosto de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-70",
+    "chapterNumber": 70,
+    "title": "Capítulo 70",
+    "airDate": "07 de Agosto de 2026",
+    "rawDate": "2026-08-07",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/70",
+    "slug": "QAC-070",
+    "contentId": "35549",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 70. Exibição de 07 de Agosto de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-71",
+    "chapterNumber": 71,
+    "title": "Capítulo 71",
+    "airDate": "08 de Agosto de 2026",
+    "rawDate": "2026-08-08",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/71",
+    "slug": "QAC-071",
+    "contentId": "35550",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 71. Exibição de 08 de Agosto de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-72",
+    "chapterNumber": 72,
+    "title": "Capítulo 72",
+    "airDate": "10 de Agosto de 2026",
+    "rawDate": "2026-08-10",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/72",
+    "slug": "QAC-072",
+    "contentId": "35551",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 72. Exibição de 10 de Agosto de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-73",
+    "chapterNumber": 73,
+    "title": "Capítulo 73",
+    "airDate": "11 de Agosto de 2026",
+    "rawDate": "2026-08-11",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/73",
+    "slug": "QAC-073",
+    "contentId": "35552",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 73. Exibição de 11 de Agosto de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-74",
+    "chapterNumber": 74,
+    "title": "Capítulo 74",
+    "airDate": "12 de Agosto de 2026",
+    "rawDate": "2026-08-12",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/74",
+    "slug": "QAC-074",
+    "contentId": "35553",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 74. Exibição de 12 de Agosto de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-75",
+    "chapterNumber": 75,
+    "title": "Capítulo 75",
+    "airDate": "13 de Agosto de 2026",
+    "rawDate": "2026-08-13",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/75",
+    "slug": "QAC-075",
+    "contentId": "35554",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 75. Exibição de 13 de Agosto de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-76",
+    "chapterNumber": 76,
+    "title": "Capítulo 76",
+    "airDate": "14 de Agosto de 2026",
+    "rawDate": "2026-08-14",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/76",
+    "slug": "QAC-076",
+    "contentId": "35555",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 76. Exibição de 14 de Agosto de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-77",
+    "chapterNumber": 77,
+    "title": "Capítulo 77",
+    "airDate": "15 de Agosto de 2026",
+    "rawDate": "2026-08-15",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/77",
+    "slug": "QAC-077",
+    "contentId": "35556",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 77. Exibição de 15 de Agosto de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-78",
+    "chapterNumber": 78,
+    "title": "Capítulo 78",
+    "airDate": "17 de Agosto de 2026",
+    "rawDate": "2026-08-17",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/78",
+    "slug": "QAC-078",
+    "contentId": "35557",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 78. Exibição de 17 de Agosto de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-79",
+    "chapterNumber": 79,
+    "title": "Capítulo 79",
+    "airDate": "18 de Agosto de 2026",
+    "rawDate": "2026-08-18",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/79",
+    "slug": "QAC-079",
+    "contentId": "35558",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 79. Exibição de 18 de Agosto de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-80",
+    "chapterNumber": 80,
+    "title": "Capítulo 80",
+    "airDate": "19 de Agosto de 2026",
+    "rawDate": "2026-08-19",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/80",
+    "slug": "QAC-080",
+    "contentId": "35559",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 80. Exibição de 19 de Agosto de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-81",
+    "chapterNumber": 81,
+    "title": "Capítulo 81",
+    "airDate": "20 de Agosto de 2026",
+    "rawDate": "2026-08-20",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/81",
+    "slug": "QAC-081",
+    "contentId": "35560",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 81. Exibição de 20 de Agosto de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-82",
+    "chapterNumber": 82,
+    "title": "Capítulo 82",
+    "airDate": "21 de Agosto de 2026",
+    "rawDate": "2026-08-21",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/82",
+    "slug": "QAC-082",
+    "contentId": "35561",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 82. Exibição de 21 de Agosto de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-83",
+    "chapterNumber": 83,
+    "title": "Capítulo 83",
+    "airDate": "22 de Agosto de 2026",
+    "rawDate": "2026-08-22",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/83",
+    "slug": "QAC-083",
+    "contentId": "35562",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 83. Exibição de 22 de Agosto de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-84",
+    "chapterNumber": 84,
+    "title": "Capítulo 84",
+    "airDate": "24 de Agosto de 2026",
+    "rawDate": "2026-08-24",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/84",
+    "slug": "QAC-084",
+    "contentId": "36192",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 84. Exibição de 24 de Agosto de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-85",
+    "chapterNumber": 85,
+    "title": "Capítulo 85",
+    "airDate": "25 de Agosto de 2026",
+    "rawDate": "2026-08-25",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/85",
+    "slug": "QAC-085",
+    "contentId": "36193",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 85. Exibição de 25 de Agosto de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-86",
+    "chapterNumber": 86,
+    "title": "Capítulo 86",
+    "airDate": "26 de Agosto de 2026",
+    "rawDate": "2026-08-26",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/86",
+    "slug": "QAC-086",
+    "contentId": "36194",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 86. Exibição de 26 de Agosto de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-87",
+    "chapterNumber": 87,
+    "title": "Capítulo 87",
+    "airDate": "27 de Agosto de 2026",
+    "rawDate": "2026-08-27",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/87",
+    "slug": "QAC-087",
+    "contentId": "36195",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 87. Exibição de 27 de Agosto de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-88",
+    "chapterNumber": 88,
+    "title": "Capítulo 88",
+    "airDate": "28 de Agosto de 2026",
+    "rawDate": "2026-08-28",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/88",
+    "slug": "QAC-088",
+    "contentId": "36196",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 88. Exibição de 28 de Agosto de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-89",
+    "chapterNumber": 89,
+    "title": "Capítulo 89",
+    "airDate": "29 de Agosto de 2026",
+    "rawDate": "2026-08-29",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/89",
+    "slug": "QAC-089",
+    "contentId": "36197",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 89. Exibição de 29 de Agosto de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-90",
+    "chapterNumber": 90,
+    "title": "Capítulo 90",
+    "airDate": "31 de Agosto de 2026",
+    "rawDate": "2026-08-31",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/90",
+    "slug": "QAC-090",
+    "contentId": "36198",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 90. Exibição de 31 de Agosto de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-91",
+    "chapterNumber": 91,
+    "title": "Capítulo 91",
+    "airDate": "01 de Setembro de 2026",
+    "rawDate": "2026-09-01",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/91",
+    "slug": "QAC-091",
+    "contentId": "36199",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 91. Exibição de 01 de Setembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-92",
+    "chapterNumber": 92,
+    "title": "Capítulo 92",
+    "airDate": "02 de Setembro de 2026",
+    "rawDate": "2026-09-02",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/92",
+    "slug": "QAC-092",
+    "contentId": "36200",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 92. Exibição de 02 de Setembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-93",
+    "chapterNumber": 93,
+    "title": "Capítulo 93",
+    "airDate": "03 de Setembro de 2026",
+    "rawDate": "2026-09-03",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/93",
+    "slug": "QAC-093",
+    "contentId": "36201",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 93. Exibição de 03 de Setembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-94",
+    "chapterNumber": 94,
+    "title": "Capítulo 94",
+    "airDate": "04 de Setembro de 2026",
+    "rawDate": "2026-09-04",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/94",
+    "slug": "QAC-094",
+    "contentId": "36202",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 94. Exibição de 04 de Setembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-95",
+    "chapterNumber": 95,
+    "title": "Capítulo 95",
+    "airDate": "05 de Setembro de 2026",
+    "rawDate": "2026-09-05",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/95",
+    "slug": "QAC-095",
+    "contentId": "36203",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 95. Exibição de 05 de Setembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-96",
+    "chapterNumber": 96,
+    "title": "Capítulo 96",
+    "airDate": "07 de Setembro de 2026",
+    "rawDate": "2026-09-07",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/96",
+    "slug": "QAC-096",
+    "contentId": "36204",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 96. Exibição de 07 de Setembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-97",
+    "chapterNumber": 97,
+    "title": "Capítulo 97",
+    "airDate": "08 de Setembro de 2026",
+    "rawDate": "2026-09-08",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/97",
+    "slug": "QAC-097",
+    "contentId": "36205",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 97. Exibição de 08 de Setembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-98",
+    "chapterNumber": 98,
+    "title": "Capítulo 98",
+    "airDate": "09 de Setembro de 2026",
+    "rawDate": "2026-09-09",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/98",
+    "slug": "QAC-098",
+    "contentId": "36206",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 98. Exibição de 09 de Setembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-99",
+    "chapterNumber": 99,
+    "title": "Capítulo 99",
+    "airDate": "10 de Setembro de 2026",
+    "rawDate": "2026-09-10",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/99",
+    "slug": "QAC-099",
+    "contentId": "36207",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 99. Exibição de 10 de Setembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-100",
+    "chapterNumber": 100,
+    "title": "Capítulo 100",
+    "airDate": "11 de Setembro de 2026",
+    "rawDate": "2026-09-11",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/100",
+    "slug": "QAC-100",
+    "contentId": "36208",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 100. Exibição de 11 de Setembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-101",
+    "chapterNumber": 101,
+    "title": "Capítulo 101",
+    "airDate": "12 de Setembro de 2026",
+    "rawDate": "2026-09-12",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/101",
+    "slug": "QAC-101",
+    "contentId": "36209",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 101. Exibição de 12 de Setembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-102",
+    "chapterNumber": 102,
+    "title": "Capítulo 102",
+    "airDate": "14 de Setembro de 2026",
+    "rawDate": "2026-09-14",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/102",
+    "slug": "QAC-102",
+    "contentId": "36210",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 102. Exibição de 14 de Setembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-103",
+    "chapterNumber": 103,
+    "title": "Capítulo 103",
+    "airDate": "15 de Setembro de 2026",
+    "rawDate": "2026-09-15",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/103",
+    "slug": "QAC-103",
+    "contentId": "36211",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 103. Exibição de 15 de Setembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-104",
+    "chapterNumber": 104,
+    "title": "Capítulo 104",
+    "airDate": "16 de Setembro de 2026",
+    "rawDate": "2026-09-16",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/104",
+    "slug": "QAC-104",
+    "contentId": "36213",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 104. Exibição de 16 de Setembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-105",
+    "chapterNumber": 105,
+    "title": "Capítulo 105",
+    "airDate": "17 de Setembro de 2026",
+    "rawDate": "2026-09-17",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/105",
+    "slug": "QAC-105",
+    "contentId": "36214",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 105. Exibição de 17 de Setembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-106",
+    "chapterNumber": 106,
+    "title": "Capítulo 106",
+    "airDate": "18 de Setembro de 2026",
+    "rawDate": "2026-09-18",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/106",
+    "slug": "QAC-106",
+    "contentId": "36325",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 106. Exibição de 18 de Setembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-107",
+    "chapterNumber": 107,
+    "title": "Capítulo 107",
+    "airDate": "19 de Setembro de 2026",
+    "rawDate": "2026-09-19",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/107",
+    "slug": "QAC-107",
+    "contentId": "36487",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 107. Exibição de 19 de Setembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-108",
+    "chapterNumber": 108,
+    "title": "Capítulo 108",
+    "airDate": "21 de Setembro de 2026",
+    "rawDate": "2026-09-21",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/108",
+    "slug": "QAC-108",
+    "contentId": "36488",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 108. Exibição de 21 de Setembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-109",
+    "chapterNumber": 109,
+    "title": "Capítulo 109",
+    "airDate": "22 de Setembro de 2026",
+    "rawDate": "2026-09-22",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/109",
+    "slug": "QAC-109",
+    "contentId": "36493",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 109. Exibição de 22 de Setembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-110",
+    "chapterNumber": 110,
+    "title": "Capítulo 110",
+    "airDate": "23 de Setembro de 2026",
+    "rawDate": "2026-09-23",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/110",
+    "slug": "QAC-110",
+    "contentId": "36494",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 110. Exibição de 23 de Setembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-111",
+    "chapterNumber": 111,
+    "title": "Capítulo 111",
+    "airDate": "24 de Setembro de 2026",
+    "rawDate": "2026-09-24",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/111",
+    "slug": "QAC-111",
+    "contentId": "36500",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 111. Exibição de 24 de Setembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-112",
+    "chapterNumber": 112,
+    "title": "Capítulo 112",
+    "airDate": "25 de Setembro de 2026",
+    "rawDate": "2026-09-25",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/112",
+    "slug": "QAC-112",
+    "contentId": "36507",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 112. Exibição de 25 de Setembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-113",
+    "chapterNumber": 113,
+    "title": "Capítulo 113",
+    "airDate": "26 de Setembro de 2026",
+    "rawDate": "2026-09-26",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/113",
+    "slug": "QAC-113",
+    "contentId": "36510",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 113. Exibição de 26 de Setembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-114",
+    "chapterNumber": 114,
+    "title": "Capítulo 114",
+    "airDate": "28 de Setembro de 2026",
+    "rawDate": "2026-09-28",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/114",
+    "slug": "QAC-114",
+    "contentId": "36519",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 114. Exibição de 28 de Setembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-115",
+    "chapterNumber": 115,
+    "title": "Capítulo 115",
+    "airDate": "29 de Setembro de 2026",
+    "rawDate": "2026-09-29",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/115",
+    "slug": "QAC-115",
+    "contentId": "36523",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 115. Exibição de 29 de Setembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-116",
+    "chapterNumber": 116,
+    "title": "Capítulo 116",
+    "airDate": "30 de Setembro de 2026",
+    "rawDate": "2026-09-30",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/116",
+    "slug": "QAC-116",
+    "contentId": "36527",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 116. Exibição de 30 de Setembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-117",
+    "chapterNumber": 117,
+    "title": "Capítulo 117",
+    "airDate": "01 de Outubro de 2026",
+    "rawDate": "2026-10-01",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/117",
+    "slug": "QAC-117",
+    "contentId": "36530",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 117. Exibição de 01 de Outubro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-118",
+    "chapterNumber": 118,
+    "title": "Capítulo 118",
+    "airDate": "02 de Outubro de 2026",
+    "rawDate": "2026-10-02",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/118",
+    "slug": "QAC-118",
+    "contentId": "36534",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 118. Exibição de 02 de Outubro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-119",
+    "chapterNumber": 119,
+    "title": "Capítulo 119",
+    "airDate": "03 de Outubro de 2026",
+    "rawDate": "2026-10-03",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/119",
+    "slug": "QAC-119",
+    "contentId": "36540",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 119. Exibição de 03 de Outubro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-120",
+    "chapterNumber": 120,
+    "title": "Capítulo 120",
+    "airDate": "05 de Outubro de 2026",
+    "rawDate": "2026-10-05",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/120",
+    "slug": "QAC-120",
+    "contentId": "36546",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 120. Exibição de 05 de Outubro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-121",
+    "chapterNumber": 121,
+    "title": "Capítulo 121",
+    "airDate": "06 de Outubro de 2026",
+    "rawDate": "2026-10-06",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/121",
+    "slug": "QAC-121",
+    "contentId": "36550",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 121. Exibição de 06 de Outubro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-122",
+    "chapterNumber": 122,
+    "title": "Capítulo 122",
+    "airDate": "07 de Outubro de 2026",
+    "rawDate": "2026-10-07",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/122",
+    "slug": "QAC-122",
+    "contentId": "36553",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 122. Exibição de 07 de Outubro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-123",
+    "chapterNumber": 123,
+    "title": "Capítulo 123",
+    "airDate": "08 de Outubro de 2026",
+    "rawDate": "2026-10-08",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/123",
+    "slug": "QAC-123",
+    "contentId": "36556",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 123. Exibição de 08 de Outubro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-124",
+    "chapterNumber": 124,
+    "title": "Capítulo 124",
+    "airDate": "09 de Outubro de 2026",
+    "rawDate": "2026-10-09",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/124",
+    "slug": "QAC-124",
+    "contentId": "36567",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 124. Exibição de 09 de Outubro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-125",
+    "chapterNumber": 125,
+    "title": "Capítulo 125",
+    "airDate": "10 de Outubro de 2026",
+    "rawDate": "2026-10-10",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/125",
+    "slug": "QAC-125",
+    "contentId": "36568",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 125. Exibição de 10 de Outubro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-126",
+    "chapterNumber": 126,
+    "title": "Capítulo 126",
+    "airDate": "12 de Outubro de 2026",
+    "rawDate": "2026-10-12",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/126",
+    "slug": "QAC-126",
+    "contentId": "36577",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 126. Exibição de 12 de Outubro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-127",
+    "chapterNumber": 127,
+    "title": "Capítulo 127",
+    "airDate": "13 de Outubro de 2026",
+    "rawDate": "2026-10-13",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/127",
+    "slug": "QAC-127",
+    "contentId": "36578",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 127. Exibição de 13 de Outubro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-128",
+    "chapterNumber": 128,
+    "title": "Capítulo 128",
+    "airDate": "14 de Outubro de 2026",
+    "rawDate": "2026-10-14",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/128",
+    "slug": "QAC-128",
+    "contentId": "36584",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 128. Exibição de 14 de Outubro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-129",
+    "chapterNumber": 129,
+    "title": "Capítulo 129",
+    "airDate": "15 de Outubro de 2026",
+    "rawDate": "2026-10-15",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/129",
+    "slug": "QAC-129",
+    "contentId": "36587",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 129. Exibição de 15 de Outubro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-130",
+    "chapterNumber": 130,
+    "title": "Capítulo 130",
+    "airDate": "16 de Outubro de 2026",
+    "rawDate": "2026-10-16",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/130",
+    "slug": "QAC-130",
+    "contentId": "36592",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 130. Exibição de 16 de Outubro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-131",
+    "chapterNumber": 131,
+    "title": "Capítulo 131",
+    "airDate": "17 de Outubro de 2026",
+    "rawDate": "2026-10-17",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/131",
+    "slug": "QAC-131",
+    "contentId": "36595",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 131. Exibição de 17 de Outubro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-132",
+    "chapterNumber": 132,
+    "title": "Capítulo 132",
+    "airDate": "19 de Outubro de 2026",
+    "rawDate": "2026-10-19",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/132",
+    "slug": "QAC-132",
+    "contentId": "36599",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 132. Exibição de 19 de Outubro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-133",
+    "chapterNumber": 133,
+    "title": "Capítulo 133",
+    "airDate": "20 de Outubro de 2026",
+    "rawDate": "2026-10-20",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/133",
+    "slug": "QAC-133",
+    "contentId": "36602",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 133. Exibição de 20 de Outubro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-134",
+    "chapterNumber": 134,
+    "title": "Capítulo 134",
+    "airDate": "21 de Outubro de 2026",
+    "rawDate": "2026-10-21",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/134",
+    "slug": "QAC-134",
+    "contentId": "36611",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 134. Exibição de 21 de Outubro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-135",
+    "chapterNumber": 135,
+    "title": "Capítulo 135",
+    "airDate": "22 de Outubro de 2026",
+    "rawDate": "2026-10-22",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/135",
+    "slug": "QAC-135",
+    "contentId": "36612",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 135. Exibição de 22 de Outubro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-136",
+    "chapterNumber": 136,
+    "title": "Capítulo 136",
+    "airDate": "24 de Outubro de 2026",
+    "rawDate": "2026-10-24",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/136",
+    "slug": "QAC-136",
+    "contentId": "36617",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 136. Exibição de 24 de Outubro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-137",
+    "chapterNumber": 137,
+    "title": "Capítulo 137",
+    "airDate": "26 de Outubro de 2026",
+    "rawDate": "2026-10-26",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/137",
+    "slug": "QAC-137",
+    "contentId": "36619",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 137. Exibição de 26 de Outubro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-138",
+    "chapterNumber": 138,
+    "title": "Capítulo 138",
+    "airDate": "27 de Outubro de 2026",
+    "rawDate": "2026-10-27",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/138",
+    "slug": "QAC-138",
+    "contentId": "36623",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 138. Exibição de 27 de Outubro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-139",
+    "chapterNumber": 139,
+    "title": "Capítulo 139",
+    "airDate": "28 de Outubro de 2026",
+    "rawDate": "2026-10-28",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/139",
+    "slug": "QAC-139",
+    "contentId": "36626",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 139. Exibição de 28 de Outubro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-140",
+    "chapterNumber": 140,
+    "title": "Capítulo 140",
+    "airDate": "29 de Outubro de 2026",
+    "rawDate": "2026-10-29",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/140",
+    "slug": "QAC-140",
+    "contentId": "36629",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 140. Exibição de 29 de Outubro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-141",
+    "chapterNumber": 141,
+    "title": "Capítulo 141",
+    "airDate": "30 de Outubro de 2026",
+    "rawDate": "2026-10-30",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/141",
+    "slug": "QAC-141",
+    "contentId": "36632",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 141. Exibição de 30 de Outubro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-142",
+    "chapterNumber": 142,
+    "title": "Capítulo 142",
+    "airDate": "31 de Outubro de 2026",
+    "rawDate": "2026-10-31",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/142",
+    "slug": "QAC-142",
+    "contentId": "36644",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 142. Exibição de 31 de Outubro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-143",
+    "chapterNumber": 143,
+    "title": "Capítulo 143",
+    "airDate": "02 de Novembro de 2026",
+    "rawDate": "2026-11-02",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/143",
+    "slug": "QAC-143",
+    "contentId": "36650",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 143. Exibição de 02 de Novembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-144",
+    "chapterNumber": 144,
+    "title": "Capítulo 144",
+    "airDate": "03 de Novembro de 2026",
+    "rawDate": "2026-11-03",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/144",
+    "slug": "QAC-144",
+    "contentId": "36653",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 144. Exibição de 03 de Novembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-145",
+    "chapterNumber": 145,
+    "title": "Capítulo 145",
+    "airDate": "04 de Novembro de 2026",
+    "rawDate": "2026-11-04",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/145",
+    "slug": "QAC-145",
+    "contentId": "36655",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 145. Exibição de 04 de Novembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-146",
+    "chapterNumber": 146,
+    "title": "Capítulo 146",
+    "airDate": "05 de Novembro de 2026",
+    "rawDate": "2026-11-05",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/146",
+    "slug": "QAC-146",
+    "contentId": "36659",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 146. Exibição de 05 de Novembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-147",
+    "chapterNumber": 147,
+    "title": "Capítulo 147",
+    "airDate": "06 de Novembro de 2026",
+    "rawDate": "2026-11-06",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/147",
+    "slug": "QAC-147",
+    "contentId": "36662",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 147. Exibição de 06 de Novembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-148",
+    "chapterNumber": 148,
+    "title": "Capítulo 148",
+    "airDate": "07 de Novembro de 2026",
+    "rawDate": "2026-11-07",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/148",
+    "slug": "QAC-148",
+    "contentId": "36663",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 148. Exibição de 07 de Novembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-149",
+    "chapterNumber": 149,
+    "title": "Capítulo 149",
+    "airDate": "09 de Novembro de 2026",
+    "rawDate": "2026-11-09",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/149",
+    "slug": "QAC-149",
+    "contentId": "36668",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 149. Exibição de 09 de Novembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-150",
+    "chapterNumber": 150,
+    "title": "Capítulo 150",
+    "airDate": "10 de Novembro de 2026",
+    "rawDate": "2026-11-10",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/150",
+    "slug": "QAC-150",
+    "contentId": "36669",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 150. Exibição de 10 de Novembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-151",
+    "chapterNumber": 151,
+    "title": "Capítulo 151",
+    "airDate": "11 de Novembro de 2026",
+    "rawDate": "2026-11-11",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/151",
+    "slug": "QAC-151",
+    "contentId": "36674",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 151. Exibição de 11 de Novembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-152",
+    "chapterNumber": 152,
+    "title": "Capítulo 152",
+    "airDate": "12 de Novembro de 2026",
+    "rawDate": "2026-11-12",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/152",
+    "slug": "QAC-152",
+    "contentId": "36675",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 152. Exibição de 12 de Novembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-153",
+    "chapterNumber": 153,
+    "title": "Capítulo 153",
+    "airDate": "13 de Novembro de 2026",
+    "rawDate": "2026-11-13",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/153",
+    "slug": "QAC-153",
+    "contentId": "36680",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 153. Exibição de 13 de Novembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-154",
+    "chapterNumber": 154,
+    "title": "Capítulo 154",
+    "airDate": "14 de Novembro de 2026",
+    "rawDate": "2026-11-14",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/154",
+    "slug": "QAC-154",
+    "contentId": "36681",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 154. Exibição de 14 de Novembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-155",
+    "chapterNumber": 155,
+    "title": "Capítulo 155",
+    "airDate": "16 de Novembro de 2026",
+    "rawDate": "2026-11-16",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/155",
+    "slug": "QAC-155",
+    "contentId": "36686",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 155. Exibição de 16 de Novembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-156",
+    "chapterNumber": 156,
+    "title": "Capítulo 156",
+    "airDate": "17 de Novembro de 2026",
+    "rawDate": "2026-11-17",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/156",
+    "slug": "QAC-156",
+    "contentId": "36689",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 156. Exibição de 17 de Novembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-157",
+    "chapterNumber": 157,
+    "title": "Capítulo 157",
+    "airDate": "18 de Novembro de 2026",
+    "rawDate": "2026-11-18",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/157",
+    "slug": "QAC-157",
+    "contentId": "36690",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 157. Exibição de 18 de Novembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-158",
+    "chapterNumber": 158,
+    "title": "Capítulo 158",
+    "airDate": "19 de Novembro de 2026",
+    "rawDate": "2026-11-19",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/158",
+    "slug": "QAC-158",
+    "contentId": "36694",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 158. Exibição de 19 de Novembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-159",
+    "chapterNumber": 159,
+    "title": "Capítulo 159",
+    "airDate": "20 de Novembro de 2026",
+    "rawDate": "2026-11-20",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/159",
+    "slug": "QAC-159",
+    "contentId": "36693",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 159. Exibição de 20 de Novembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-160",
+    "chapterNumber": 160,
+    "title": "Capítulo 160",
+    "airDate": "21 de Novembro de 2026",
+    "rawDate": "2026-11-21",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/160",
+    "slug": "QAC-160",
+    "contentId": "36699",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 160. Exibição de 21 de Novembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-161",
+    "chapterNumber": 161,
+    "title": "Capítulo 161",
+    "airDate": "23 de Novembro de 2026",
+    "rawDate": "2026-11-23",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/161",
+    "slug": "QAC-161",
+    "contentId": "36704",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 161. Exibição de 23 de Novembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-162",
+    "chapterNumber": 162,
+    "title": "Capítulo 162",
+    "airDate": "24 de Novembro de 2026",
+    "rawDate": "2026-11-24",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/162",
+    "slug": "QAC-162",
+    "contentId": "36709",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 162. Exibição de 24 de Novembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-163",
+    "chapterNumber": 163,
+    "title": "Capítulo 163",
+    "airDate": "25 de Novembro de 2026",
+    "rawDate": "2026-11-25",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/163",
+    "slug": "QAC-163",
+    "contentId": "36710",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 163. Exibição de 25 de Novembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-164",
+    "chapterNumber": 164,
+    "title": "Capítulo 164",
+    "airDate": "26 de Novembro de 2026",
+    "rawDate": "2026-11-26",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/164",
+    "slug": "QAC-164",
+    "contentId": "36711",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 164. Exibição de 26 de Novembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-165",
+    "chapterNumber": 165,
+    "title": "Capítulo 165",
+    "airDate": "27 de Novembro de 2026",
+    "rawDate": "2026-11-27",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/165",
+    "slug": "QAC-165",
+    "contentId": "36717",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 165. Exibição de 27 de Novembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-166",
+    "chapterNumber": 166,
+    "title": "Capítulo 166",
+    "airDate": "28 de Novembro de 2026",
+    "rawDate": "2026-11-28",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/166",
+    "slug": "QAC-166",
+    "contentId": "36718",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 166. Exibição de 28 de Novembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-167",
+    "chapterNumber": 167,
+    "title": "Capítulo 167",
+    "airDate": "30 de Novembro de 2026",
+    "rawDate": "2026-11-30",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/167",
+    "slug": "QAC-167",
+    "contentId": "36721",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 167. Exibição de 30 de Novembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-168",
+    "chapterNumber": 168,
+    "title": "Capítulo 168",
+    "airDate": "01 de Dezembro de 2026",
+    "rawDate": "2026-12-01",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/168",
+    "slug": "QAC-168",
+    "contentId": "36722",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 168. Exibição de 01 de Dezembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-169",
+    "chapterNumber": 169,
+    "title": "Capítulo 169",
+    "airDate": "02 de Dezembro de 2026",
+    "rawDate": "2026-12-02",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/169",
+    "slug": "QAC-169",
+    "contentId": "36723",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 169. Exibição de 02 de Dezembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-170",
+    "chapterNumber": 170,
+    "title": "Capítulo 170",
+    "airDate": "03 de Dezembro de 2026",
+    "rawDate": "2026-12-03",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/170",
+    "slug": "QAC-170",
+    "contentId": "36724",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 170. Exibição de 03 de Dezembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-171",
+    "chapterNumber": 171,
+    "title": "Capítulo 171",
+    "airDate": "04 de Dezembro de 2026",
+    "rawDate": "2026-12-04",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/171",
+    "slug": "QAC-171",
+    "contentId": "36733",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 171. Exibição de 04 de Dezembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-172",
+    "chapterNumber": 172,
+    "title": "Capítulo 172",
+    "airDate": "05 de Dezembro de 2026",
+    "rawDate": "2026-12-05",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/172",
+    "slug": "QAC-172",
+    "contentId": "36735",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 172. Exibição de 05 de Dezembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-173",
+    "chapterNumber": 173,
+    "title": "Capítulo 173",
+    "airDate": "07 de Dezembro de 2026",
+    "rawDate": "2026-12-07",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/173",
+    "slug": "QAC-173",
+    "contentId": "36737",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 173. Exibição de 07 de Dezembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-174",
+    "chapterNumber": 174,
+    "title": "Capítulo 174",
+    "airDate": "08 de Dezembro de 2026",
+    "rawDate": "2026-12-08",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/174",
+    "slug": "QAC-174",
+    "contentId": "36742",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 174. Exibição de 08 de Dezembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-175",
+    "chapterNumber": 175,
+    "title": "Capítulo 175",
+    "airDate": "09 de Dezembro de 2026",
+    "rawDate": "2026-12-09",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/175",
+    "slug": "QAC-175",
+    "contentId": "36743",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 175. Exibição de 09 de Dezembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-176",
+    "chapterNumber": 176,
+    "title": "Capítulo 176",
+    "airDate": "10 de Dezembro de 2026",
+    "rawDate": "2026-12-10",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/176",
+    "slug": "QAC-176",
+    "contentId": "36748",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 176. Exibição de 10 de Dezembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-177",
+    "chapterNumber": 177,
+    "title": "Capítulo 177",
+    "airDate": "11 de Dezembro de 2026",
+    "rawDate": "2026-12-11",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/177",
+    "slug": "QAC-177",
+    "contentId": "36750",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 177. Exibição de 11 de Dezembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-178",
+    "chapterNumber": 178,
+    "title": "Capítulo 178",
+    "airDate": "12 de Dezembro de 2026",
+    "rawDate": "2026-12-12",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/178",
+    "slug": "QAC-178",
+    "contentId": "36751",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 178. Exibição de 12 de Dezembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-179",
+    "chapterNumber": 179,
+    "title": "Capítulo 179",
+    "airDate": "14 de Dezembro de 2026",
+    "rawDate": "2026-12-14",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/179",
+    "slug": "QAC-179",
+    "contentId": "36758",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 179. Exibição de 14 de Dezembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-180",
+    "chapterNumber": 180,
+    "title": "Capítulo 180",
+    "airDate": "15 de Dezembro de 2026",
+    "rawDate": "2026-12-15",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/180",
+    "slug": "QAC-180",
+    "contentId": "36760",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 180. Exibição de 15 de Dezembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-181",
+    "chapterNumber": 181,
+    "title": "Capítulo 181",
+    "airDate": "16 de Dezembro de 2026",
+    "rawDate": "2026-12-16",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/181",
+    "slug": "QAC-181",
+    "contentId": "36761",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 181. Exibição de 16 de Dezembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-182",
+    "chapterNumber": 182,
+    "title": "Capítulo 182",
+    "airDate": "17 de Dezembro de 2026",
+    "rawDate": "2026-12-17",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/182",
+    "slug": "QAC-182",
+    "contentId": "36766",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 182. Exibição de 17 de Dezembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-183",
+    "chapterNumber": 183,
+    "title": "Capítulo 183",
+    "airDate": "18 de Dezembro de 2026",
+    "rawDate": "2026-12-18",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/183",
+    "slug": "QAC-183",
+    "contentId": "36769",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 183. Exibição de 18 de Dezembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
+  {
+    "id": "qac-184",
+    "chapterNumber": 184,
+    "title": "Capítulo 184",
+    "airDate": "19 de Dezembro de 2026",
+    "rawDate": "2026-12-19",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/184",
+    "slug": "QAC-184",
+    "contentId": "36770",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 184. Exibição de 19 de Dezembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  },
   {
     "id": "qac-185",
     "chapterNumber": 185,
     "title": "Capítulo 185",
     "airDate": "21 de Dezembro de 2026",
     "rawDate": "2026-12-21",
-    "streamUrl": "https://nflixpainel.cc/stream.php?slug=QAC-185&e=1798527443&t=99e93a17b66ca447734145487775016880a04de063b82fde5a17775bbb0cb687",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/185",
     "slug": "QAC-185",
-    "synopsis": "",
+    "contentId": "36773",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 185. Exibição de 21 de Dezembro de 2026 via NovelasCDN.",
     "isCustom": false
-  } ,
+  },
   {
     "id": "qac-186",
     "chapterNumber": 186,
     "title": "Capítulo 186",
     "airDate": "22 de Dezembro de 2026",
     "rawDate": "2026-12-22",
-    "streamUrl": "https://nflixpainel.cc/stream.php?slug=QAC-186&e=1798527490&t=6e49e53dd834464f4b8a3d215807d8e5511e1f8853ed86caa99ed32b95f35d93",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/186",
     "slug": "QAC-186",
-    "synopsis": "",
+    "contentId": "36776",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 186. Exibição de 22 de Dezembro de 2026 via NovelasCDN.",
     "isCustom": false
-  } ,
+  },
   {
     "id": "qac-187",
     "chapterNumber": 187,
     "title": "Capítulo 187",
     "airDate": "23 de Dezembro de 2026",
     "rawDate": "2026-12-23",
-    "streamUrl": "https://nflixpainel.cc/stream.php?slug=QAC-187&e=1798527513&t=a356715471148d43b6b58fb855aab0a2476095945c14569045eb78f65e7e3698",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/187",
     "slug": "QAC-187",
-    "synopsis": "",
+    "contentId": "36777",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 187. Exibição de 23 de Dezembro de 2026 via NovelasCDN.",
     "isCustom": false
-  } ,
+  },
   {
     "id": "qac-188",
     "chapterNumber": 188,
     "title": "Capítulo 188",
     "airDate": "24 de Dezembro de 2026",
     "rawDate": "2026-12-24",
-    "streamUrl": "https://nflixpainel.cc/stream.php?slug=QAC-188&e=1798527209&t=165aa3ea6aaa42d8c4761c5c5cd347dd97f2880efb80cda3c5f6a49ad7bbd70b",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/188",
     "slug": "QAC-188",
-    "synopsis": "",
+    "contentId": "36779",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 188. Exibição de 24 de Dezembro de 2026 via NovelasCDN.",
     "isCustom": false
-  } ,
+  },
   {
     "id": "qac-189",
     "chapterNumber": 189,
     "title": "Capítulo 189",
     "airDate": "25 de Dezembro de 2026",
     "rawDate": "2026-12-25",
-    "streamUrl": "https://nflixpainel.cc/stream.php?slug=QAC-189&e=1798527290&t=35c087498aea36c3cf187af077d246d94fb0300cf587a249e5e0033eb48f1555",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/189",
     "slug": "QAC-189",
-    "synopsis": "",
+    "contentId": "36787",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 189. Exibição de 25 de Dezembro de 2026 via NovelasCDN.",
     "isCustom": false
-  } ,
+  },
   {
     "id": "qac-190",
     "chapterNumber": 190,
     "title": "Capítulo 190",
     "airDate": "26 de Dezembro de 2026",
     "rawDate": "2026-12-26",
-    "streamUrl": "https://nflixpainel.cc/stream.php?slug=QAC-190&e=1798527358&t=fab1a14a56ed2a784252570abf743cac5e1e8339d4deffc5b451467eb0d441be",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/190",
     "slug": "QAC-190",
-    "synopsis": "",
+    "contentId": "36788",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 190. Exibição de 26 de Dezembro de 2026 via NovelasCDN.",
     "isCustom": false
-  } 
-];
+  },
+  {
+    "id": "qac-191",
+    "chapterNumber": 191,
+    "title": "Capítulo 191",
+    "airDate": "28 de Dezembro de 2026",
+    "rawDate": "2026-12-28",
+    "streamUrl": "https://novelascdn.link/serie/306956/1/191",
+    "slug": "QAC-191",
+    "contentId": "36791",
+    "synopsis": "Quem Ama Cuida — Temporada 1, Episódio 191. Exibição de 28 de Dezembro de 2026 via NovelasCDN.",
+    "isCustom": false
+  }
+].slice().sort((a, b) => {
+      const da = a.rawDate || '';
+      const db = b.rawDate || '';
+      if (da !== db) return da.localeCompare(db);
+      return a.chapterNumber - b.chapterNumber;
+    });
+    const RANGE_SIZE = 50;
     let currentIndex = 0;
+    let currentRange = 0;
+    let searchTerm = '';
     let isTheater = false;
     let isLightsOff = false;
 
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
     function init() {
-      // Restore last viewed episode from storage if exists
-      const savedIndex = localStorage.getItem('cinestream_standalone_index');
-      if (savedIndex !== null && !isNaN(parseInt(savedIndex))) {
-        const idx = parseInt(savedIndex);
+      const savedIndex = localStorage.getItem('cinestream_standalone_index_v2');
+      if (savedIndex !== null && !isNaN(parseInt(savedIndex, 10))) {
+        const idx = parseInt(savedIndex, 10);
         if (idx >= 0 && idx < EPISODES.length) {
           currentIndex = idx;
         }
       } else {
-        // Default to latest
-        currentIndex = EPISODES.length - 1;
+        // Inicia pelo capítulo mais antigo (ordem cronológica)
+        currentIndex = 0;
       }
+      currentRange = Math.floor(currentIndex / RANGE_SIZE);
 
+      renderRangeTabs();
       renderCatalog();
       loadEpisode(currentIndex);
 
-      // Keyboard navigation
       window.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
         if (e.key === 'ArrowRight' || e.key === 'n' || e.key === 'N') goToNext();
         if (e.key === 'ArrowLeft' || e.key === 'p' || e.key === 'P') goToPrev();
         if (e.key === 't' || e.key === 'T') toggleTheater();
@@ -521,7 +2778,14 @@
     function loadEpisode(index) {
       if (index < 0 || index >= EPISODES.length) return;
       currentIndex = index;
-      localStorage.setItem('cinestream_standalone_index', index.toString());
+      localStorage.setItem('cinestream_standalone_index_v2', index.toString());
+
+      const targetRange = Math.floor(index / RANGE_SIZE);
+      if (searchTerm === '' && targetRange !== currentRange) {
+        currentRange = targetRange;
+        renderRangeTabs();
+        renderCatalog();
+      }
 
       const ep = EPISODES[index];
       const iframe = document.getElementById('serverIframe');
@@ -533,7 +2797,7 @@
       document.getElementById('directLinkBtn').href = ep.streamUrl;
       document.getElementById('topDirectLink').href = ep.streamUrl;
 
-      document.getElementById('currentEpisodeCounter').textContent = 
+      document.getElementById('currentEpisodeCounter').textContent =
         'Capítulo ' + (index + 1) + ' de ' + EPISODES.length;
 
       document.getElementById('prevBtn').disabled = (index === 0);
@@ -545,12 +2809,63 @@
       updateCatalogActive();
     }
 
+    function renderRangeTabs() {
+      const tabsEl = document.getElementById('rangeTabs');
+      if (!tabsEl) return;
+      tabsEl.innerHTML = '';
+      if (EPISODES.length <= RANGE_SIZE || searchTerm !== '') return;
+
+      const totalRanges = Math.ceil(EPISODES.length / RANGE_SIZE);
+      for (let r = 0; r < totalRanges; r++) {
+        const start = r * RANGE_SIZE;
+        const end = Math.min(start + RANGE_SIZE, EPISODES.length);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'icon-btn' + (r === currentRange ? ' primary' : '');
+        btn.textContent = 'Cap. ' + EPISODES[start].chapterNumber + '–' + EPISODES[end - 1].chapterNumber;
+        btn.onclick = () => {
+          currentRange = r;
+          renderRangeTabs();
+          renderCatalog();
+        };
+        tabsEl.appendChild(btn);
+      }
+    }
+
+    function handleSearch(val) {
+      searchTerm = (val || '').trim().toLowerCase();
+      renderRangeTabs();
+      renderCatalog();
+    }
+
     function renderCatalog() {
       const container = document.getElementById('episodesContainer');
       container.innerHTML = '';
       document.getElementById('catalogCounter').textContent = EPISODES.length + ' capítulos disponíveis';
 
-      EPISODES.forEach((ep, idx) => {
+      let list;
+      if (searchTerm !== '') {
+        list = EPISODES
+          .map((ep, idx) => ({ ep, idx }))
+          .filter(({ ep }) =>
+            ep.title.toLowerCase().includes(searchTerm) ||
+            ep.airDate.toLowerCase().includes(searchTerm) ||
+            (ep.rawDate || '').includes(searchTerm) ||
+            ep.slug.toLowerCase().includes(searchTerm) ||
+            String(ep.chapterNumber).includes(searchTerm)
+          );
+      } else {
+        const start = currentRange * RANGE_SIZE;
+        const end = Math.min(start + RANGE_SIZE, EPISODES.length);
+        list = EPISODES.slice(start, end).map((ep, offset) => ({ ep, idx: start + offset }));
+      }
+
+      if (list.length === 0) {
+        container.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 2rem; color: var(--text-muted); font-size: 0.875rem;">Nenhum capítulo encontrado.</div>';
+        return;
+      }
+
+      list.forEach(({ ep, idx }) => {
         const card = document.createElement('div');
         card.className = 'ep-card' + (idx === currentIndex ? ' active' : '');
         card.id = 'ep-card-' + idx;
@@ -558,13 +2873,13 @@
 
         card.innerHTML = `
           <div>
-            <div class="ep-card-title">${ep.title}</div>
-            <div class="ep-card-date">${ep.airDate} · ${ep.slug}</div>
-            <div class="ep-card-synopsis">${ep.synopsis || 'Transmissão no player do servidor oficial.'}</div>
+            <div class="ep-card-title">${esc(ep.title)}</div>
+            <div class="ep-card-date">${esc(ep.airDate)} · ${esc(ep.slug)}</div>
+            <div class="ep-card-synopsis">${esc(ep.synopsis || 'Transmissão no player do servidor oficial.')}</div>
           </div>
           <div class="ep-card-footer">
             <span style="color: var(--color-primary); font-weight: 600;">${idx === currentIndex ? '▶ Assistindo' : 'Assistir'}</span>
-            <a href="${ep.streamUrl}" target="_blank" rel="noopener noreferrer" class="icon-btn" onclick="event.stopPropagation()">↗ Direto</a>
+            <a href="${esc(ep.streamUrl)}" target="_blank" rel="noopener noreferrer" class="icon-btn" onclick="event.stopPropagation()">↗ Direto</a>
           </div>
         `;
         container.appendChild(card);
@@ -575,11 +2890,13 @@
       EPISODES.forEach((_, idx) => {
         const card = document.getElementById('ep-card-' + idx);
         if (card) {
+          const footerLabel = card.querySelector('.ep-card-footer span');
           if (idx === currentIndex) {
             card.classList.add('active');
-            card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            if (footerLabel) footerLabel.textContent = '▶ Assistindo';
           } else {
             card.classList.remove('active');
+            if (footerLabel) footerLabel.textContent = 'Assistir';
           }
         }
       });
@@ -631,7 +2948,12 @@
       const ep = EPISODES[currentIndex];
       if (ep && navigator.clipboard) {
         navigator.clipboard.writeText(ep.streamUrl).then(() => {
-          alert('Link do stream copiado com sucesso!');
+          const btn = document.querySelector('.player-bottombar button');
+          if (btn) {
+            const orig = btn.textContent;
+            btn.textContent = 'Link Copiado!';
+            setTimeout(() => { btn.textContent = orig; }, 2000);
+          }
         });
       }
     }
