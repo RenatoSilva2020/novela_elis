@@ -375,6 +375,7 @@
           <iframe
             id="serverIframe"
             src=""
+            sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock allow-pointer-lock"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
             allowfullscreen
             referrerpolicy="no-referrer">
@@ -382,9 +383,12 @@
         </div>
 
         <div class="player-bottombar">
-          <span id="playerStatusBadge" style="color: #cbd5e1;">Transmissão via servidor NovelasCDN</span>
+          <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+            <button id="sandboxBtn" class="icon-btn" style="border-color: rgba(16,185,129,0.5); color: #6ee7b7;" onclick="toggleSandbox()">Anti-Pop-up: Ativo</button>
+            <span id="playerStatusBadge" style="color: #94a3b8;">NovelasCDN</span>
+          </div>
           <div style="display: flex; gap: 0.5rem;">
-            <button class="icon-btn" onclick="copyCurrentLink()">Copiar Link do Stream</button>
+            <button id="copyLinkBtn" class="icon-btn" onclick="copyCurrentLink()">Copiar Link do Stream</button>
           </div>
         </div>
       </div>
@@ -2937,6 +2941,29 @@
       }
     }
 
+    let sandboxEnabled = true;
+
+    function toggleSandbox() {
+      sandboxEnabled = !sandboxEnabled;
+      const oldIframe = document.getElementById('serverIframe');
+      const btn = document.getElementById('sandboxBtn');
+      if (oldIframe) {
+        const newIframe = oldIframe.cloneNode(false);
+        if (sandboxEnabled) {
+          newIframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock allow-pointer-lock');
+        } else {
+          newIframe.removeAttribute('sandbox');
+        }
+        newIframe.src = EPISODES[currentIndex].streamUrl;
+        oldIframe.parentNode.replaceChild(newIframe, oldIframe);
+      }
+      if (btn) {
+        btn.textContent = sandboxEnabled ? 'Anti-Pop-up: Ativo' : 'Anti-Pop-up: Desligado';
+        btn.style.borderColor = sandboxEnabled ? 'rgba(16,185,129,0.5)' : 'rgba(255,255,255,0.1)';
+        btn.style.color = sandboxEnabled ? '#6ee7b7' : '#94a3b8';
+      }
+    }
+
     function reloadPlayer() {
       const iframe = document.getElementById('serverIframe');
       const currentSrc = iframe.src;
@@ -2948,7 +2975,7 @@
       const ep = EPISODES[currentIndex];
       if (ep && navigator.clipboard) {
         navigator.clipboard.writeText(ep.streamUrl).then(() => {
-          const btn = document.querySelector('.player-bottombar button');
+          const btn = document.getElementById('copyLinkBtn');
           if (btn) {
             const orig = btn.textContent;
             btn.textContent = 'Link Copiado!';
