@@ -51,13 +51,44 @@
       overflow-x: hidden;
     }
 
-    :focus-visible {
-      outline: 2px solid var(--color-primary);
-      outline-offset: 2px;
+    :focus-visible,
+    body.tv-mode :focus {
+      outline: 3px solid var(--color-primary);
+      outline-offset: 3px;
+      box-shadow: 0 0 0 6px var(--color-primary-light);
+    }
+
+    body.tv-mode .ep-card:focus,
+    body.tv-mode .icon-btn:focus,
+    body.tv-mode .header-links a:focus,
+    body.tv-mode .header-links button:focus {
+      position: relative;
+      z-index: 15;
+      transform: scale(1.03);
+      border-color: var(--color-primary);
+    }
+
+    .ep-card,
+    .icon-btn,
+    a,
+    button {
+      scroll-margin-top: 5.5rem;
+      scroll-margin-bottom: 3rem;
     }
 
     #player-section {
       scroll-margin-top: 5rem;
+    }
+
+    .tv-remote-hint {
+      display: none;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+    }
+
+    body.tv-mode .tv-remote-hint {
+      display: block;
     }
 
     .player-wrapper:fullscreen {
@@ -380,6 +411,16 @@
       #player-section { scroll-margin-top: 4rem; }
     }
 
+    @media (min-width: 960px) {
+      .episodes-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .icon-btn { min-height: 44px; padding: 0.55rem 0.95rem; font-size: 0.875rem; }
+      .ep-card { padding: 1.125rem; }
+    }
+
+    @media (min-width: 1200px) {
+      .episodes-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
     @media (min-width: 1600px) {
       main { max-width: 1680px; padding: 2rem 3rem; }
       .episodes-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.25rem; }
@@ -508,6 +549,7 @@
   <footer>
     <p>Quem Ama Cuida · Arquivo único HTML auto-contido</p>
     <p style="margin-top: 0.25rem; opacity: 0.6;">Executável localmente sem dependências ou servidor Node.js.</p>
+    <p class="tv-remote-hint">Controle remoto: Setas movem o foco · OK seleciona · Voltar sai da tela cheia</p>
   </footer>
 
   <script>
@@ -652,23 +694,177 @@
       renderCatalog();
       loadEpisode(currentIndex, false);
 
+      function moveSpatialFocus(direction) {
+        const active = document.activeElement;
+        const selector = 'button:not([disabled]), a[href], .ep-card, input:not([disabled]), select:not([disabled])';
+        const candidates = Array.from(document.querySelectorAll(selector)).filter((el) => {
+          if (el.tabIndex < 0) return false;
+          const rect = el.getBoundingClientRect();
+          if (rect.width === 0 || rect.height === 0) return false;
+          const style = window.getComputedStyle(el);
+          return style.visibility !== 'hidden' && style.display !== 'none';
+        });
+        if (!candidates.length) return false;
+
+        if (!active || !candidates.includes(active)) {
+          const first = document.getElementById('playPauseBtn') || candidates[0];
+          first.focus({ preventScroll: true });
+          first.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          return true;
+        }
+
+        const a = active.getBoundingClientRect();
+        const acx = a.left + a.width / 2;
+        const acy = a.top + a.height / 2;
+        let best = null;
+        let bestScore = Infinity;
+
+        for (let i = 0; i < candidates.length; i++) {
+          const el = candidates[i];
+          if (el === active) continue;
+          const r = el.getBoundingClientRect();
+          const cx = r.left + r.width / 2;
+          const cy = r.top + r.height / 2;
+          const dx = cx - acx;
+          const dy = cy - acy;
+
+          if (direction === 'right' && dx <= 6) continue;
+          if (direction === 'left' && dx >= -6) continue;
+          if (direction === 'down' && dy <= 6) continue;
+          if (direction === 'up' && dy >= -6) continue;
+
+          const primary = (direction === 'left' || direction === 'right') ? Math.abs(dx) : Math.abs(dy);
+          const cross = (direction === 'left' || direction === 'right') ? Math.abs(dy) : Math.abs(dx);
+          const penalty = cross > Math.max(a.height, a.width) ? cross * 3.2 : cross * 1.4;
+          const score = primary + penalty;
+
+          if (score < bestScore) {
+            bestScore = score;
+            best = el;
+          }
+        }
+
+        if (best) {
+          best.focus({ preventScroll: true });
+          best.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+          return true;
+        }
+        return false;
+      }
+
+      window.addEventListener('pointerdown', () => {
+        document.body.classList.remove('tv-mode');
+      }, { passive: true });
+
+      // Foco inicial no botão Play para TVs/box sem mouse
+      if (window.innerWidth >= 960) {
+        const playBtn = document.getElementById('playPauseBtn');
+        if (playBtn) playBtn.focus({ preventScroll: true });
+      }
+
       window.addEventListener('keydown', (e) => {
         const tag = e.target ? e.target.tagName : '';
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-        if (e.key === 'ArrowRight' || e.key === 'n' || e.key === 'N') goToNext();
-        if (e.key === 'ArrowLeft' || e.key === 'p' || e.key === 'P') goToPrev();
-        if (e.key === 't' || e.key === 'T') toggleTheater();
-        if (e.key === 'l' || e.key === 'L') toggleLights();
-        if (e.key === 'r' || e.key === 'R') reloadPlayer();
-        if (e.key === 'f' || e.key === 'F') {
+        const isInput = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+        const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        const key = e.key;
+
+        if (key === 'ArrowUp' || key === 'ArrowDown' || key === 'ArrowLeft' || key === 'ArrowRight') {
+          document.body.classList.add('tv-mode');
+          if (isInput && (key === 'ArrowLeft' || key === 'ArrowRight')) return;
+
+          if (isFs) {
+            const vid = document.getElementById('mp4Player');
+            if (vid && Number.isFinite(vid.currentTime)) {
+              if (key === 'ArrowRight') {
+                e.preventDefault();
+                vid.currentTime += 15;
+              } else if (key === 'ArrowLeft') {
+                e.preventDefault();
+                vid.currentTime = Math.max(0, vid.currentTime - 15);
+              }
+            }
+            return;
+          }
+
+          const dir =
+            key === 'ArrowUp' ? 'up' :
+            key === 'ArrowDown' ? 'down' :
+            key === 'ArrowLeft' ? 'left' : 'right';
+          if (moveSpatialFocus(dir)) {
+            e.preventDefault();
+          }
+          return;
+        }
+
+        if (isInput) {
+          if (key === 'Escape' || key === 'GoBack') {
+            e.target.blur();
+          }
+          return;
+        }
+
+        if (key === 'MediaPlayPause') {
+          e.preventDefault();
+          togglePlayPause();
+          return;
+        }
+        if (key === 'MediaPlay') {
+          e.preventDefault();
+          const vid = document.getElementById('mp4Player');
+          if (vid && (vid.paused || vid.ended)) vid.play().catch(() => {});
+          return;
+        }
+        if (key === 'MediaPause' || key === 'MediaStop') {
+          e.preventDefault();
+          const vid = document.getElementById('mp4Player');
+          if (vid && !vid.paused) vid.pause();
+          return;
+        }
+        if (key === 'MediaFastForward') {
+          e.preventDefault();
+          const vid = document.getElementById('mp4Player');
+          if (vid && Number.isFinite(vid.currentTime)) vid.currentTime += 15;
+          return;
+        }
+        if (key === 'MediaRewind') {
+          e.preventDefault();
+          const vid = document.getElementById('mp4Player');
+          if (vid && Number.isFinite(vid.currentTime)) vid.currentTime = Math.max(0, vid.currentTime - 15);
+          return;
+        }
+        if (key === 'n' || key === 'N' || key === 'MediaTrackNext' || key === 'ChannelUp') {
+          goToNext();
+          return;
+        }
+        if (key === 'p' || key === 'P' || key === 'MediaTrackPrevious' || key === 'ChannelDown') {
+          goToPrev();
+          return;
+        }
+        if (key === 't' || key === 'T') toggleTheater();
+        if (key === 'l' || key === 'L') toggleLights();
+        if (key === 'r' || key === 'R') reloadPlayer();
+        if (key === 'f' || key === 'F') {
           e.preventDefault();
           toggleFullscreen();
         }
-        if ((e.key === 'k' || e.key === 'K' || e.code === 'Space') && tag !== 'BUTTON' && tag !== 'A' && tag !== 'VIDEO') {
+        if (isFs && (key === 'Enter' || key === 'k' || key === 'K' || e.code === 'Space')) {
+          e.preventDefault();
+          togglePlayPause();
+          return;
+        }
+        if ((key === 'k' || key === 'K' || e.code === 'Space') && tag !== 'BUTTON' && tag !== 'A' && tag !== 'VIDEO') {
           e.preventDefault();
           togglePlayPause();
         }
-        if (e.key === 'Escape' && isLightsOff) toggleLights();
+        if (key === 'Escape' || key === 'GoBack') {
+          if (isFs) {
+            e.preventDefault();
+            toggleFullscreen();
+          } else if (isLightsOff) {
+            e.preventDefault();
+            toggleLights();
+          }
+        }
       });
     }
 
@@ -724,6 +920,10 @@
         section.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else {
         window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      if (document.body.classList.contains('tv-mode')) {
+        const playBtn = document.getElementById('playPauseBtn');
+        if (playBtn) playBtn.focus({ preventScroll: true });
       }
     }
 
@@ -855,7 +1055,7 @@
           </div>
           <div class="ep-card-footer">
             <span style="color: var(--color-primary); font-weight: 600;">${idx === currentIndex ? '▶ Assistindo' : 'Assistir'}</span>
-            <a href="${esc(ep.streamUrl)}" target="_blank" rel="noreferrer" class="icon-btn" onclick="event.stopPropagation()">↗ MP4</a>
+            <a href="${esc(ep.streamUrl)}" target="_blank" rel="noreferrer" tabindex="-1" class="icon-btn" onclick="event.stopPropagation()">↗ MP4</a>
           </div>
         `;
         container.appendChild(card);
