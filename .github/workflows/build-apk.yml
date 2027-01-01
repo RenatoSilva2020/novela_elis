@@ -10,7 +10,7 @@ on:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
 
     steps:
       - name: Baixar código do repositório
@@ -63,7 +63,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Gerar ícone, banner de Android TV e ajustar manifesto
+      - name: Gerar ícone, banner de Android TV, splash nativa e ajustar manifesto
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
 
@@ -103,7 +103,33 @@ jobs:
           EOF
           cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
 
-          # Ajustar AndroidManifest.xml (HTTP/aceleração/Android TV)
+          # Splash nativa do Android (extrai a arte de cinema do index.html, com fallback)
+          python3 - <<'PY'
+          import base64, re
+          html = open("index.html", "r", encoding="utf-8").read()
+          m = re.search(r"data:image/jpeg;base64,([A-Za-z0-9+/=]+)", html)
+          if m:
+              open("/tmp/raw_splash.jpg", "wb").write(base64.b64decode(m.group(1)))
+          PY
+
+          if [ -f /tmp/raw_splash.jpg ]; then
+            convert /tmp/raw_splash.jpg -resize 1920x1080^ -gravity center -extent 1920x1080 -fill '#e11d48' -draw 'circle 960,540 960,445' -fill '#ffffff' -stroke '#ffffff' -strokewidth 8 -draw 'stroke-linejoin round polygon 932,495 932,585 1008,540' /tmp/splash_land.png
+            convert /tmp/raw_splash.jpg -resize 1080x1920^ -gravity center -extent 1080x1920 -fill '#e11d48' -draw 'circle 540,960 540,865' -fill '#ffffff' -stroke '#ffffff' -strokewidth 8 -draw 'stroke-linejoin round polygon 512,915 512,1005 588,960' /tmp/splash_port.png
+          else
+            convert -size 1920x1080 xc:'#0b0f17' -fill 'rgba(225,29,72,0.22)' -draw 'circle 960,540 960,260' -fill '#e11d48' -draw 'circle 960,540 960,445' -fill '#ffffff' -stroke '#ffffff' -strokewidth 8 -draw 'stroke-linejoin round polygon 932,495 932,585 1008,540' /tmp/splash_land.png
+            convert -size 1080x1920 xc:'#0b0f17' -fill 'rgba(225,29,72,0.22)' -draw 'circle 540,960 540,680' -fill '#e11d48' -draw 'circle 540,960 540,865' -fill '#ffffff' -stroke '#ffffff' -strokewidth 8 -draw 'stroke-linejoin round polygon 512,915 512,1005 588,960' /tmp/splash_port.png
+          fi
+
+          find android/app/src/main/res -name 'splash.png' | while read -r f; do
+            if echo "$f" | grep -q 'land'; then
+              cp /tmp/splash_land.png "$f"
+            else
+              cp /tmp/splash_port.png "$f"
+            fi
+          done
+          cp /tmp/splash_land.png android/app/src/main/res/drawable/splash.png
+
+          # Ajustar AndroidManifest.xml (HTTP, aceleração de vídeo e suporte a Android TV)
           python3 - <<'PY'
           path = "android/app/src/main/AndroidManifest.xml"
           with open(path, "r", encoding="utf-8") as f:
