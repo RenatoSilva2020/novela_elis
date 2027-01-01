@@ -1,4 +1,214 @@
-- name: Configurar duplo Voltar nativo (Android e TV)
+name: Build APK Quem Ama Cuida
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Configurar Android SDK (API 35)
+        run: |
+          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Instalar ImageMagick
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq imagemagick
+
+      - name: Preparar projeto Capacitor 7 com index.html
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+
+          cat > package.json << 'EOF'
+          {
+            "name": "quem-ama-cuida-app",
+            "version": "1.0.0",
+            "private": true,
+            "dependencies": {
+              "@capacitor/core": "^7.0.0",
+              "@capacitor/android": "^7.0.0"
+            },
+            "devDependencies": {
+              "@capacitor/cli": "^7.0.0"
+            }
+          }
+          EOF
+
+          cat > capacitor.config.json << 'EOF'
+          {
+            "appId": "com.cinestream.quemamacuida",
+            "appName": "Quem Ama Cuida",
+            "webDir": "www",
+            "server": {
+              "androidScheme": "https"
+            },
+            "android": {
+              "backgroundColor": "#0b0f17"
+            }
+          }
+          EOF
+
+          npm install --no-audit --no-fund
+          npx cap add android
+          npx cap sync android
+
+      - name: Gerar ícones adaptativos, banner Android TV e splash de abertura
+        run: |
+          RES="android/app/src/main/res"
+          mkdir -p "$RES/drawable" "$RES/values" "$RES/mipmap-anydpi-v26" \
+                   "$RES/mipmap-mdpi" "$RES/mipmap-hdpi" "$RES/mipmap-xhdpi" \
+                   "$RES/mipmap-xxhdpi" "$RES/mipmap-xxxhdpi" \
+                   "$RES/drawable-port-hdpi" "$RES/drawable-port-xhdpi" "$RES/drawable-port-xxhdpi" \
+                   "$RES/drawable-land-hdpi" "$RES/drawable-land-xhdpi" "$RES/drawable-land-xxhdpi"
+
+          # Fundo adaptativo escuro
+          cat > "$RES/values/ic_launcher_background.xml" << 'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="ic_launcher_background">#0b0f17</color>
+          </resources>
+          EOF
+
+          # XML do ícone adaptativo (Android 8+)
+          cat > "$RES/mipmap-anydpi-v26/ic_launcher.xml" << 'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background"/>
+              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+          </adaptive-icon>
+          EOF
+          cp "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
+
+          # Gera ícone mestre 512x512 (fundo #0b0f17 + círculo/play #e11d48)
+          convert -size 512x512 xc:'#0b0f17' \
+            -fill '#e11d48' -draw "circle 256,256 256,96" \
+            -fill '#ffffff' -stroke '#ffffff' -strokewidth 14 \
+            -draw "stroke-linejoin round polygon 218,186 218,326 334,256" \
+            /tmp/icon_master.png
+
+          # Foreground adaptativo 432x432 (transparente, dentro da safe-zone)
+          convert -size 432x432 xc:none \
+            -fill '#e11d48' -draw "circle 216,216 216,104" \
+            -fill '#ffffff' -stroke '#ffffff' -strokewidth 10 \
+            -draw "stroke-linejoin round polygon 189,166 189,266 271,216" \
+            /tmp/icon_fg_master.png
+
+          # Gera mipmaps legados e foregrounds
+          for spec in "mdpi:48:108" "hdpi:72:162" "xhdpi:96:216" "xxhdpi:144:324" "xxxhdpi:192:432"; do
+            DENSITY="${spec%%:*}"
+            REST="${spec#*:}"
+            LEGACY_SZ="${REST%%:*}"
+            FG_SZ="${REST#*:}"
+            convert /tmp/icon_master.png -resize "${LEGACY_SZ}x${LEGACY_SZ}" "$RES/mipmap-${DENSITY}/ic_launcher.png"
+            convert /tmp/icon_master.png -resize "${LEGACY_SZ}x${LEGACY_SZ}" \
+              \( +clone -alpha extract -draw "fill black polygon 0,0 0,${LEGACY_SZ} ${LEGACY_SZ},${LEGACY_SZ} ${LEGACY_SZ},0 fill white circle $((LEGACY_SZ/2)),$((LEGACY_SZ/2)) $((LEGACY_SZ/2)),0" \) \
+              -alpha off -compose CopyOpacity -composite "$RES/mipmap-${DENSITY}/ic_launcher_round.png"
+            convert /tmp/icon_fg_master.png -resize "${FG_SZ}x${FG_SZ}" "$RES/mipmap-${DENSITY}/ic_launcher_foreground.png"
+          done
+
+          # Banner 16:9 para Android TV (320x180)
+          convert -size 320x180 xc:'#0b0f17' \
+            -fill '#e11d48' -draw "circle 78,90 78,46" \
+            -fill '#ffffff' -stroke '#ffffff' -strokewidth 4 \
+            -draw "stroke-linejoin round polygon 66,70 66,110 100,90" \
+            -stroke none -fill '#ffffff' -pointsize 24 -gravity west -annotate +132-12 "Quem Ama" \
+            -fill '#fda4af' -pointsize 24 -gravity west -annotate +132+18 "Cuida" \
+            "$RES/drawable/tv_banner.png"
+
+          # Extrai imagem de splash embutida no index.html (com fallback escuro)
+          python3 - << 'PY'
+          import base64, re, os
+          html = open("index.html", "r", encoding="utf-8", errors="ignore").read()
+          m = re.search(r"data:image/jpeg;base64,([A-Za-z0-9+/=]+)", html)
+          if m:
+              open("/tmp/splash_src.jpg", "wb").write(base64.b64decode(m.group(1)))
+              print("Splash extraído do index.html")
+          else:
+              os.system("convert -size 1280x720 xc:'#0b0f17' -fill '#e11d48' -draw 'circle 640,360 640,260' -fill '#ffffff' -draw 'polygon 605,300 605,420 705,360' /tmp/splash_src.jpg")
+              print("Splash fallback criado")
+          PY
+
+          make_splash() {
+            local w="$1" h="$2" out="$3"
+            convert /tmp/splash_src.jpg -resize "${w}x${h}^" -gravity center -extent "${w}x${h}" \
+              -fill 'rgba(11,15,23,0.45)' -draw "rectangle 0,0 ${w},${h}" \
+              -fill '#e11d48' -draw "circle $((w/2)),$((h/2)) $((w/2)),$((h/2 - (w<h ? w : h)/10))" \
+              -fill '#ffffff' -stroke '#ffffff' -strokewidth 4 \
+              -draw "stroke-linejoin round polygon $((w/2 - (w<h ? w : h)/28)),$((h/2 - (w<h ? w : h)/18)) $((w/2 - (w<h ? w : h)/28)),$((h/2 + (w<h ? w : h)/18)) $((w/2 + (w<h ? w : h)/18)),$((h/2))" \
+              "$out"
+          }
+
+          make_splash 1280 720 "$RES/drawable/splash.png"
+          make_splash 480 800 "$RES/drawable-port-hdpi/splash.png"
+          make_splash 720 1280 "$RES/drawable-port-xhdpi/splash.png"
+          make_splash 960 1600 "$RES/drawable-port-xxhdpi/splash.png"
+          make_splash 800 480 "$RES/drawable-land-hdpi/splash.png"
+          make_splash 1280 720 "$RES/drawable-land-xhdpi/splash.png"
+          make_splash 1600 960 "$RES/drawable-land-xxhdpi/splash.png"
+
+      - name: Configurar AndroidManifest.xml (Android TV e botão Voltar)
+        run: |
+          python3 - << 'PY'
+          p = "android/app/src/main/AndroidManifest.xml"
+          s = open(p, "r", encoding="utf-8").read()
+
+          if "android.software.leanback" not in s:
+              s = s.replace(
+                  "<application",
+                  '    <uses-feature android:name="android.software.leanback" android:required="false" />\n'
+                  '    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />\n\n'
+                  '    <application',
+                  1
+              )
+
+          if 'android:banner="' not in s:
+              s = s.replace("<application", '<application android:banner="@drawable/tv_banner"', 1)
+
+          if "enableOnBackInvokedCallback" not in s:
+              s = s.replace("<application", '<application android:enableOnBackInvokedCallback="false"', 1)
+
+          if "android.intent.category.LEANBACK_LAUNCHER" not in s:
+              s = s.replace(
+                  '<category android:name="android.intent.category.LAUNCHER" />',
+                  '<category android:name="android.intent.category.LAUNCHER" />\n'
+                  '                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />',
+                  1
+              )
+
+          if "android.permission.INTERNET" not in s:
+              s = s.replace(
+                  "</manifest>",
+                  '    <uses-permission android:name="android.permission.INTERNET" />\n</manifest>',
+                  1
+              )
+
+          open(p, "w", encoding="utf-8").write(s)
+          PY
+
+      - name: Configurar duplo Voltar nativo (MainActivity.java)
         run: |
           MAIN_JAVA=$(find android/app/src/main/java -name "MainActivity.java" | head -n 1)
           PKG_LINE=$(grep -m1 '^package ' "$MAIN_JAVA")
@@ -55,10 +265,15 @@
           }
           EOF
 
-          python3 -c '
-          p = "android/app/src/main/AndroidManifest.xml"
-          s = open(p, "r", encoding="utf-8").read()
-          if "enableOnBackInvokedCallback" not in s:
-              s = s.replace("<application", "<application android:enableOnBackInvokedCallback=\"false\"", 1)
-              open(p, "w", encoding="utf-8").write(s)
-          '
+      - name: Compilar APK Debug
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Publicar APK como Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: QuemAmaCuida-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
