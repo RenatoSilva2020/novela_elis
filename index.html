@@ -1498,12 +1498,32 @@
       showExitToastMessage(fromPopState);
     }
 
+    window.__cinestreamCloseOverlay = function () {
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      if (isFs) {
+        toggleFullscreen();
+        return true;
+      }
+      if (isLightsOff) {
+        toggleLights();
+        return true;
+      }
+      return false;
+    };
+
     function setupBackButtonGuard() {
-      try {
-        if (!window.history.state || !window.history.state.cinestreamExitGuard) {
-          window.history.pushState({ cinestreamExitGuard: true }, '');
-        }
-      } catch (e) {}
+      const armSentinel = () => {
+        if (isExitingApp) return;
+        try {
+          if (!window.history.state || !window.history.state.cinestreamExitGuard) {
+            window.history.pushState({ cinestreamExitGuard: true }, '');
+          }
+        } catch (e) {}
+      };
+
+      armSentinel();
+      window.addEventListener('pointerdown', armSentinel, { once: true, passive: true });
+      window.addEventListener('keydown', armSentinel, { once: true });
 
       window.addEventListener('popstate', () => {
         if (isExitingApp) return;
