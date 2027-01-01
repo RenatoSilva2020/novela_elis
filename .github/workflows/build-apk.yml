@@ -46,7 +46,6 @@ jobs:
         run: |
           mkdir -p www
           cp index.html www/index.html
-          [ -f "public/pwa-512x512.png" ] && cp public/pwa-512x512.png www/ || true
 
       - name: Configurar Capacitor e gerar projeto Android
         run: |
@@ -63,13 +62,81 @@ jobs:
           EOF
           npx cap add android
           npx cap sync android
-          MANIFEST="android/app/src/main/AndroidManifest.xml"
-          if ! grep -q 'usesCleartextTraffic' "$MANIFEST"; then
-            sed -i 's/<application/<application android:usesCleartextTraffic="true"/' "$MANIFEST"
-          fi
-          if ! grep -q 'android:hardwareAccelerated' "$MANIFEST"; then
-            sed -i 's/<application/<application android:hardwareAccelerated="true"/' "$MANIFEST"
-          fi
+
+      - name: Gerar ícone, banner de Android TV e ajustar manifesto
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
+
+          # Ícone legado (512x512) e foreground adaptativo com área segura (512x512)
+          convert -size 512x512 xc:'#0b0f17' -fill '#e11d48' -draw 'circle 256,256 256,96' -fill '#ffffff' -stroke '#ffffff' -strokewidth 12 -draw 'stroke-linejoin round polygon 218,188 218,324 334,256' /tmp/icon_full.png
+          convert -size 512x512 xc:'#0b0f17' -fill '#e11d48' -draw 'circle 256,256 256,128' -fill '#ffffff' -stroke '#ffffff' -strokewidth 10 -draw 'stroke-linejoin round polygon 226,204 226,308 316,256' /tmp/icon_fg.png
+
+          for spec in mipmap-mdpi:48:108 mipmap-hdpi:72:162 mipmap-xhdpi:96:216 mipmap-xxhdpi:144:324 mipmap-xxxhdpi:192:432; do
+            IFS=':' read -r folder size fgsize <<< "$spec"
+            target="android/app/src/main/res/${folder}"
+            mkdir -p "$target"
+            convert /tmp/icon_full.png -resize "${size}x${size}" "$target/ic_launcher.png"
+            convert /tmp/icon_fg.png -resize "${size}x${size}" "$target/ic_launcher_round.png"
+            convert /tmp/icon_fg.png -resize "${fgsize}x${fgsize}" "$target/ic_launcher_foreground.png"
+          done
+
+          # Banner 16:9 para tela inicial da Android TV
+          mkdir -p android/app/src/main/res/drawable
+          convert -size 320x180 xc:'#0b0f17' -fill '#e11d48' -draw 'circle 160,90 160,42' -fill '#ffffff' -stroke '#ffffff' -strokewidth 5 -draw 'stroke-linejoin round polygon 146,66 146,114 188,90' android/app/src/main/res/drawable/tv_banner.png
+
+          # Fundo escuro para ícone adaptativo (remove o fundo branco)
+          mkdir -p android/app/src/main/res/values
+          cat > android/app/src/main/res/values/ic_launcher_background.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="ic_launcher_background">#0b0f17</color>
+          </resources>
+          EOF
+
+          mkdir -p android/app/src/main/res/mipmap-anydpi-v26
+          cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background"/>
+              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+          </adaptive-icon>
+          EOF
+          cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+
+          # Ajustar AndroidManifest.xml (HTTP/aceleração/Android TV)
+          python3 - <<'PY'
+          path = "android/app/src/main/AndroidManifest.xml"
+          with open(path, "r", encoding="utf-8") as f:
+              txt = f.read()
+
+          if "android.hardware.touchscreen" not in txt:
+              txt = txt.replace(
+                  "<application",
+                  '    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />\n'
+                  '    <uses-feature android:name="android.software.leanback" android:required="false" />\n\n    <application',
+                  1,
+              )
+
+          for attr, val in [
+              ('android:usesCleartextTraffic="true"', "usesCleartextTraffic"),
+              ('android:hardwareAccelerated="true"', "hardwareAccelerated"),
+              ('android:banner="@drawable/tv_banner"', "android:banner"),
+          ]:
+              if val not in txt:
+                  txt = txt.replace("<application", f"<application {attr}", 1)
+
+          if "LEANBACK_LAUNCHER" not in txt:
+              target = '<category android:name="android.intent.category.LAUNCHER" />'
+              if target in txt:
+                  txt = txt.replace(
+                      target,
+                      target + '\n                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />',
+                      1,
+                  )
+
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(txt)
+          PY
 
       - name: Compilar APK (Gradle)
         working-directory: android
