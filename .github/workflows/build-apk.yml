@@ -10,7 +10,7 @@ on:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
 
     steps:
       - name: Baixar código do repositório
@@ -42,45 +42,33 @@ jobs:
           yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
           "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Instalar dependências do projeto
-        run: npm install --legacy-peer-deps
-
-      - name: Compilar site (dist)
-        run: npm run build
-
-      - name: Instalar Capacitor 7 (Android)
-        run: npm install --no-save --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
-
-      - name: Criar projeto Android e sincronizar arquivos
+      - name: Preparar pasta www com index.html
         run: |
+          mkdir -p www
+          cp index.html www/index.html
+          [ -f "public/pwa-512x512.png" ] && cp public/pwa-512x512.png www/ || true
+
+      - name: Configurar Capacitor e gerar projeto Android
+        run: |
+          npm init -y
+          npm install --no-save --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.cinestream.quemamacuida",
+            "appName": "Quem Ama Cuida",
+            "webDir": "www",
+            "server": { "androidScheme": "https", "cleartext": true },
+            "android": { "allowMixedContent": true, "backgroundColor": "#0b0f17" }
+          }
+          EOF
           npx cap add android
           npx cap sync android
-
-      - name: Ajustar permissões e ícone do app
-        run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           if ! grep -q 'usesCleartextTraffic' "$MANIFEST"; then
             sed -i 's/<application/<application android:usesCleartextTraffic="true"/' "$MANIFEST"
           fi
           if ! grep -q 'android:hardwareAccelerated' "$MANIFEST"; then
             sed -i 's/<application/<application android:hardwareAccelerated="true"/' "$MANIFEST"
-          fi
-
-          if [ -f "public/pwa-512x512.png" ]; then
-            sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
-            for dir in mipmap-mdpi:48 mipmap-hdpi:72 mipmap-xhdpi:96 mipmap-xxhdpi:144 mipmap-xxxhdpi:192; do
-              folder="${dir%%:*}"
-              size="${dir##*:}"
-              target="android/app/src/main/res/${folder}"
-              mkdir -p "$target"
-              convert public/pwa-512x512.png -resize "${size}x${size}" "$target/ic_launcher.png"
-              convert public/pwa-512x512.png -resize "${size}x${size}" "$target/ic_launcher_round.png"
-              if [ -f "public/pwa-maskable-512x512.png" ]; then
-                convert public/pwa-maskable-512x512.png -resize "${size}x${size}" "$target/ic_launcher_foreground.png"
-              else
-                convert public/pwa-512x512.png -resize "${size}x${size}" "$target/ic_launcher_foreground.png"
-              fi
-            done
           fi
 
       - name: Compilar APK (Gradle)
